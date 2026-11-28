@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Générateur de fiches pédagogiques</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--tx:#1d2433;--mut:#5b6578;--bd:#d5dbe8;--ac:#1f5fbf;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12161f;--card:#1b2130;--tx:#e8ecf5;--mut:#9aa5ba;--bd:#323b52;--ac:#6ea3ff}}
+:root[data-theme="dark"]{--bg:#12161f;--card:#1b2130;--tx:#e8ecf5;--mut:#9aa5ba;--bd:#323b52;--ac:#6ea3ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+header{padding:14px 16px 6px}
+h1{font-size:19px;margin:0}
+header p{margin:2px 0 0;color:var(--mut);font-size:13px}
+.tabs{display:flex;gap:8px;padding:8px 16px}
+.tabs button,.bar button{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;padding:9px 14px;font:inherit;font-weight:600;cursor:pointer}
+.tabs button.on,.bar .main{background:var(--ac);color:#fff;border-color:var(--ac)}
+main{display:grid;grid-template-columns:1fr;gap:14px;padding:6px 16px 28px}
+.form,.prev{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px}
+body.v-form .prev{display:none}body.v-prev .form{display:none}
+@media (min-width:980px){.tabs{display:none}main{grid-template-columns:420px 1fr;align-items:start}body.v-form .prev,body.v-prev .form{display:block}.form{position:sticky;top:8px;max-height:96vh;overflow:auto}}
+label{display:block;font-size:12.5px;font-weight:700;color:var(--mut);margin:11px 0 3px}
+input,textarea{width:100%;border:1px solid var(--bd);border-radius:9px;padding:8px 10px;font:inherit;background:var(--bg);color:var(--tx)}
+textarea{min-height:92px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+small{color:var(--mut);display:block;margin-top:3px;font-size:12px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+#msg{font-size:13px;color:var(--mut);align-self:center}
+.scroll{overflow-x:auto}
+/* ===== Fiche (papier) ===== */
+.sheet{background:#fff;color:#1b1b1b;max-width:800px;margin:0 auto;padding:18px 20px;border:2px solid #1f5fbf;border-radius:6px;font-family:Calibri,"Segoe UI",Arial,sans-serif;font-size:14px}
+.sheet h2{margin:0 0 8px;text-align:center;font-size:21px;color:#fff;background:linear-gradient(90deg,#1f5fbf,#2f8f6b);padding:8px;border-radius:8px}
+.sheet table.hd{width:100%;border-collapse:collapse;margin-bottom:10px}
+.sheet .hd td{border:1px solid #9db4dd;padding:4px 8px;font-size:13.5px}
+.sheet .hd td.k{background:#e8f0fd;font-weight:700;color:#1f4a96;width:24%}
+.sheet .tit{background:#fff4d6;border:2px dashed #e0a100;border-radius:8px;text-align:center;font-weight:700;font-size:17px;padding:7px;margin:8px 0;color:#7a4b00}
+.sheet .ob{border:2px solid #7a3fb5;border-radius:8px;padding:8px 12px;margin:10px 0;background:#f7f0fd}
+.sheet .ob b.t{color:#7a3fb5}
+.sheet .ob ol{margin:4px 0 0 0;padding-left:22px}
+.sheet .ph{margin:12px 0;border-top:2px dotted #888;padding-top:8px}
+.sheet .lb{display:inline-block;color:#fff;font-weight:700;border-radius:14px;padding:3px 14px;margin-bottom:6px}
+.sheet .q{margin:5px 0 5px 4px}
+.sheet .q .n{font-weight:700}
+.sheet .a{color:#0b7a3b;font-style:italic;margin-left:18px}
+.sheet .a:before{content:"➜ ";font-style:normal}
+.sheet p{margin:4px 0}
+.sheet .tr{border:3px solid #1f5fbf;border-radius:10px;padding:10px;margin:14px 0;background:#f2f7ff;page-break-inside:avoid}
+.sheet .tr .lb{background:#1f5fbf}
+.sheet .center{display:block;width:max-content;max-width:100%;margin:6px auto 0;background:#1f5fbf;color:#fff;font-weight:700;border-radius:24px;padding:8px 20px;text-align:center}
+.sheet .stem{width:3px;height:16px;background:#1f5fbf;margin:0 auto}
+.sheet .bar2{height:3px;background:#1f5fbf;margin:0 8%}
+.sheet .br{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.sheet .bx{flex:1 1 140px;max-width:240px;border:2px solid;border-radius:10px;overflow:hidden;background:#fff}
+.sheet .bx h4{margin:0;padding:5px 8px;color:#fff;text-align:center;font-size:14px}
+.sheet .bx ul{margin:6px 0;padding:0 8px 0 22px;font-size:13.5px}
+.sheet .ev{margin:12px 0;border:2px solid #d9480f;border-radius:10px;padding:8px 12px;background:#fff6f0}
+.sheet .ev .lb{background:#d9480f}
+.sheet .act{border-left:5px solid #d9480f;padding:3px 10px;margin:8px 0;background:#fff}
+.sheet .act h5{margin:0;color:#d9480f;font-size:14.5px}
+.sheet ul.it{margin:3px 0 3px 4px;padding-left:20px}
+.sheet .sig{text-align:right;margin-top:14px;font-weight:700;color:#1f4a96}
+@media print{body{background:#fff}header,.tabs,.form,.bar,.noprint{display:none!important}main{display:block;padding:0}.prev{border:0;padding:0;display:block!important}.sheet{border-width:2px;max-width:none;margin:0}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+</head>
+<body class="v-form">
+<header class="noprint"><h1>📝 Générateur de fiches pédagogiques</h1><p>Remplissez à gauche, la fiche se construit en couleur. Imprimez-la en PDF ou copiez-la dans Word.</p></header>
+<div class="tabs"><button id="tf" class="on">✏️ Saisie</button><button id="tp">👁️ Aperçu</button></div>
+<main>
+<section class="form">
+<div class="row"><div><label>Enseignant</label><input id="ens" placeholder="Nom et prénom"></div><div><label>Niveau</label><input id="niv" placeholder="1AM, 2AM…"></div></div>
+<label>Collège</label><input id="col" placeholder="Nom de l’établissement">
+<label>Projet / Tâche</label><input id="tac" placeholder="Tâche 1 : Expliquer comment vivre sainement">
+<div class="row"><div><label>Séquence</label><input id="seq" placeholder="Séquence 2"></div><div><label>Activité</label><input id="act" placeholder="Conjugaison"></div></div>
+<div class="row"><div><label>Durée</label><input id="dur" placeholder="1 h"></div><div><label>Support</label><input id="sup" placeholder="Manuel p. 46"></div></div>
+<label>Titre de la séance</label><input id="tit" placeholder="Les verbes du 2ème groupe au présent">
+<label>Objectifs (3 ou 4, un par ligne)</label>
+<textarea id="obj" placeholder="Repérer…&#10;Expliquer…&#10;Utiliser…&#10;Produire…"></textarea><small>Du plus simple au plus complexe : identifier/repérer → comprendre/expliquer → appliquer/utiliser → produire/créer.</small>
+<label>Éveil de l’intérêt</label>
+<textarea id="eve" placeholder="Une image, une question, une situation de départ&#10;Ma question ? => la réponse attendue"></textarea>
+<small>Questions d’accroche pour motiver les élèves et introduire la séance.</small>
+<label>Déroulement</label>
+<textarea id="dev" style="min-height:190px" placeholder="# J’observe&#10;Ma question ? => la réponse"></textarea>
+<small># Titre de phase · <b>Question =&gt; réponse</b> · une ligne sans =&gt; reste une consigne/texte.</small>
+<label>Trace écrite (schéma)</label>
+<textarea id="sch" placeholder="Titre central&#10;Branche 1: élément ; élément&#10;Branche 2: élément ; élément"></textarea>
+<small>1re ligne = titre central. Puis <b>Branche: élément ; élément</b>, une branche par ligne (jusqu’à 4).</small>
+<label>Activités d’évaluation</label>
+<textarea id="eva" style="min-height:150px" placeholder="# Activité 1 : consigne&#10;Question => réponse"></textarea>
+<small># Activité 1 : consigne · - élément · Question =&gt; réponse.</small>
+<div class="bar" style="margin-top:12px"><button id="ex">Charger un exemple</button><button id="rz">Vider</button></div>
+</section>
+<section class="prev">
+<div class="bar noprint"><button class="main" id="pr">🖨️ Imprimer / PDF</button><button id="cp">📋 Copier pour Word</button><span id="msg"></span></div>
+<div class="scroll"><div class="sheet" id="sheet"></div></div>
+</section>
+</main>
+<script>
+var F=["ens","niv","col","tac","seq","act","dur","sup","tit","obj","eve","dev","sch","eva"];
+var COL=["#1f5fbf","#2f8f6b","#7a3fb5","#d9480f","#b8860b","#0b7285"];
+var $=function(i){return document.getElementById(i)};
+function e(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+function lines(t){return t.split("\n").map(function(x){return x.trim()}).filter(Boolean)}
+function qa(l,n){var p=l.split("=>");if(p.length<2)return "<p>"+e(l)+"</p>";
+ return '<div class="q"><span class="n">'+n+'. </span>'+e(p[0].trim())+'<div class="a">'+e(p.slice(1).join("=>").trim())+'</div></div>'}
+function render(){
+ var v={};F.forEach(function(k){v[k]=$(k).value});
+ var h='<h2>FICHE PÉDAGOGIQUE</h2><table class="hd">';
+ function r(a,b,c,d){h+='<tr><td class="k">'+a+'</td><td>'+e(b)+'</td><td class="k">'+c+'</td><td>'+e(d)+'</td></tr>'}
+ r("Enseignant",v.ens,"Niveau",v.niv);
+ h+='<tr><td class="k">Collège</td><td colspan="3">'+e(v.col)+'</td></tr>';
+ h+='<tr><td class="k">Projet / Tâche</td><td colspan="3">'+e(v.tac)+'</td></tr>';
+ r("Séquence",v.seq,"Activité",v.act);r("Durée",v.dur,"Support",v.sup);
+ h+='</table>';
+ if(v.tit)h+='<div class="tit">'+e(v.tit)+'</div>';
+ var o=lines(v.obj).slice(0,4);
+ if(o.length){h+='<div class="ob"><b class="t">🎯 Objectifs : à la fin de la séance, je suis capable de…</b><ol>'+o.map(function(x){return "<li>"+e(x)+"</li>"}).join("")+'</ol></div>'}
+ var ev0=lines(v.eve);
+ if(ev0.length){h+='<div class="ph"><span class="lb" style="background:#0b7285">💡 Éveil de l’intérêt</span>';var m=0;ev0.forEach(function(l){if(l.indexOf("=>")>-1)m++;h+=qa(l,m)});h+='</div>'}
+ var ph=-1,n=0;
+ lines(v.dev).forEach(function(l){
+  if(l.charAt(0)=="#"){if(ph>=0)h+='</div>';ph++;n=0;h+='<div class="ph"><span class="lb" style="background:'+COL[ph%6]+'">'+e(l.replace(/^#+\s*/,""))+'</span>';}
+  else{if(ph<0){ph=0;h+='<div class="ph">'}if(l.indexOf("=>")>-1)n++;h+=qa(l,n)}
+ });
+ if(ph>=0)h+='</div>';
+ var s=lines(v.sch);
+ if(s.length){h+='<div class="tr"><span class="lb">✍️ Trace écrite (à copier)</span><div class="center">'+e(s[0])+'</div>';
+  var b=s.slice(1,5);
+  if(b.length){h+='<div class="stem"></div>'+(b.length>1?'<div class="bar2"></div>':'')+'<div class="br">';
+   b.forEach(function(x,i){var p=x.split(":"),t=p.shift().trim(),it=p.join(":").split(/;/).map(function(y){return y.trim()}).filter(Boolean);
+    h+='<div class="bx" style="border-color:'+COL[i]+'"><h4 style="background:'+COL[i]+'">'+e(t)+'</h4><ul>'+it.map(function(y){return "<li>"+e(y)+"</li>"}).join("")+'</ul></div>'});
+   h+='</div>'}
+  h+='</div>'}
+ var ev=lines(v.eva);
+ if(ev.length){h+='<div class="ev"><span class="lb">📝 Phase d’évaluation</span>';var open=false;n=0;
+  ev.forEach(function(l){
+   if(l.charAt(0)=="#"){if(open)h+='</div>';open=true;n=0;h+='<div class="act"><h5>'+e(l.replace(/^#+\s*/,""))+'</h5>'}
+   else if(l.charAt(0)=="-"){h+='<ul class="it"><li>'+e(l.replace(/^-\s*/,""))+'</li></ul>'}
+   else{if(!open){open=true;h+='<div class="act">'}if(l.indexOf("=>")>-1)n++;h+=qa(l,n)}});
+  if(open)h+='</div>';h+='</div>'}
+ h+='<div class="sig">'+e(v.ens)+'</div>';
+ $("sheet").innerHTML=h;
+ try{var d={};F.forEach(function(k){d[k]=v[k]});localStorage.setItem("fiche",JSON.stringify(d))}catch(x){}
+}
+var EX={niv:"1AM",tac:"Tâche 1 : Expliquer comment vivre sainement",seq:"Séquence 2 : Bon appétit !",act:"Conjugaison",dur:"1 h",eve:"Observe l’image d’un repas équilibré. Que vois-tu dans l’assiette ? => Des fruits, des légumes et du poisson.\nPourquoi faut-il bien manger ? => Pour rester en bonne santé.",sup:"Manuel p. 45",tit:"Les verbes du 2ème groupe au présent de l’indicatif",
+obj:"Repérer les verbes du 2ème groupe dans un texte.\nExpliquer comment se forme leur présent (radical + -is, -is, -it, -issons, -issez, -issent).\nConjuguer correctement ces verbes dans des phrases.\nProduire deux phrases pour donner un conseil de santé.",
+dev:"# J’observe\nLis : « Tu choisis des fruits. Nous finissons le repas. Ils grandissent vite. »\nQuel est l’infinitif de « choisis » ? => choisir\nPar quelle terminaison se terminent « choisir », « finir », « grandir » ? => Par -ir.\nQue remarques-tu à « nous finissons » ? => On ajoute -iss- avant la terminaison.\n# Je manipule\nConjugue « grandir » avec « je ». => je grandis\nConjugue « choisir » avec « ils ». => ils choisissent",
+sch:"Verbes du 2ème groupe\nReconnaître: infinitif en -ir ; participe présent en -issant ; ex. finir, choisir\nTerminaisons: -is ; -is ; -it ; -issons ; -issez ; -issent\nExemple (finir): je finis ; nous finissons ; ils finissent",
+eva:"# Activité 1 : Conjugue au présent.\nLes enfants (grandir) vite. => grandissent\nNous (choisir) un fruit. => choisissons\n# Activité 2 : Relie.\n- je / tu • finis\n- il / elle • finit\n# Activité 3 : Écris deux phrases pour conseiller un camarade (verbes en -ir)."};
+function setAll(o){F.forEach(function(k){if(o[k]!==undefined)$(k).value=o[k]});render()}
+F.forEach(function(k){$(k).addEventListener("input",render)});
+$("ex").onclick=function(){setAll(EX)};
+$("rz").onclick=function(){F.forEach(function(k){$(k).value=""});render()};
+$("pr").onclick=function(){window.print()};
+$("cp").onclick=function(){var m=$("msg");try{var rg=document.createRange();rg.selectNodeContents($("sheet"));var s=getSelection();s.removeAllRanges();s.addRange(rg);var ok=document.execCommand("copy");s.removeAllRanges();m.textContent=ok?"Copié ! Collez dans Word.":"Copie bloquée : utilisez Imprimer.";}catch(x){m.textContent="Copie bloquée : utilisez Imprimer."}};
+function tab(p){document.body.className=p?"v-prev":"v-form";$("tp").className=p?"on":"";$("tf").className=p?"":"on"}
+$("tf").onclick=function(){tab(0)};$("tp").onclick=function(){tab(1)};
+try{var sv=localStorage.getItem("fiche");if(sv)setAll(JSON.parse(sv))}catch(x){}
+render();
+</script>
+</body>
+</html>
